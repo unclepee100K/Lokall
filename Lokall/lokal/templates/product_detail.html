@@ -1,0 +1,80 @@
+﻿{% extends "base.html" %}
+
+{% block title %}{{ product.title }} - Lokal{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <img src="{{ product.image_url_main or 'https://via.placeholder.com/600x400?text=Lokal' }}" class="img-fluid rounded shadow" alt="{{ product.title }}">
+    </div>
+    <div class="col-md-6">
+        <h2 class="h3">{{ product.title }}</h2>
+        <div class="mb-2">
+            <span class="badge bg-secondary">{{ product.category }}</span>
+            <span class="badge bg-info">{{ product.condition }}</span>
+            {% if seller.is_verified_seller %}
+                <span class="badge bg-primary">✓ Verified Seller</span>
+            {% endif %}
+        </div>
+
+        <p class="price-display fs-2">{{ product.price_usd|localize_price }}</p>
+
+        <div class="mb-3">
+            <small class="text-muted">Seller: {{ seller.display_name }}
+                {% if seller.location_city %}📍 {{ seller.location_city }}{% endif %}
+            </small>
+        </div>
+
+        <div class="mb-4">
+            <h5>Description</h5>
+            <p>{{ product.description }}</p>
+        </div>
+
+        <!-- WhatsApp Contact Button (Zim Twist) -->
+        {% if whatsapp_link %}
+            <a href="{{ whatsapp_link }}" target="_blank" rel="noopener noreferrer" class="btn btn-lg whatsapp-btn w-100 mb-2">
+                📱 Contact on WhatsApp
+            </a>
+        {% else %}
+            <button class="btn btn-secondary w-100 mb-2" disabled>WhatsApp not enabled by seller</button>
+        {% endif %}
+
+        {% if seller.is_verified_seller %}
+    <a href="{{ generate_ecocash_link(seller.phone_number, product.price_usd, product.title) }}"
+       class="btn btn-outline-success w-100 mb-2">
+        💰 Pay with Ecocash
+    </a>
+{% endif %}
+
+        <!-- Seller actions if owner -->
+        {% if current_user.is_authenticated and current_user.id == seller.id %}
+            <div class="d-flex gap-2 mt-3">
+                <a href="{{ url_for('product.edit_product', product_id=product.id) }}" class="btn btn-outline-primary flex-fill">Edit</a>
+                <form method="POST" action="{{ url_for('product.delete_product', product_id=product.id) }}" onsubmit="return confirm('Delete this listing?');">
+                    <button type="submit" class="btn btn-outline-danger">Delete</button>
+                </form>
+                <a href="{{ url_for('product.toggle_status', product_id=product.id) }}" class="btn btn-outline-secondary flex-fill">
+                    Mark as {{ 'Reserved' if product.status == 'Available' else 'Available' }}
+                </a>
+            </div>
+        {% endif %}
+
+        <div class="mt-3 text-muted small">
+            Status: <strong>{{ product.status }}</strong> | Posted: {{ product.created_at.strftime('%d %b %Y') }}
+        </div>
+    </div>
+</div>
+<div class="mb-3">
+    <strong>Seller: {{ seller.display_name }}</strong>
+    {% if seller.average_rating %}
+        <span class="text-warning">
+            {% for i in range(seller.average_rating|round(0,'floor')|int) %}★{% endfor %}
+            {% for i in range(5 - seller.average_rating|round(0,'floor')|int) %}☆{% endfor %}
+        </span>
+        ({{ seller.review_count }} review{{ '' if seller.review_count == 1 else 's' }})
+    {% else %}
+        <span class="text-muted">No reviews yet</span>
+    {% endif %}
+</div>
+{% endblock %}
+

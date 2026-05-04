@@ -1,0 +1,50 @@
+﻿{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow">
+            <div class="card-body p-4">
+                <h2 class="h4 mb-3">📦 Post a New Listing</h2>
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ form.title.label(class="form-label") }}
+                        {{ form.title(class="form-control") }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.description.label(class="form-label") }}
+                        {{ form.description(class="form-control", rows=4) }}
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form.category.label(class="form-label") }}
+                            {{ form.category(class="form-select") }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.condition.label(class="form-label") }}
+                            {{ form.condition(class="form-select") }}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form.price_usd.label(class="form-label") }}
+                            {{ form.price_usd(class="form-control", step="0.01") }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.price_zig.label(class="form-label") }}
+                            {{ form.price_zig(class="form-control", step="0.01") }}
+                            <small>Optional - will auto-show if needed</small>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        {{ form.image_url_main.label(class="form-label") }}
+                        {{ form.image_url_main(class="form-control", placeholder="https://res.cloudinary.com/...") }}
+                    </div>
+                    {{ form.submit(class="btn btn-success w-100") }}
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

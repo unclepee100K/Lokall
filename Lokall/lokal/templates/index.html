@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Lokal - Buy & Sell in Zimbabwe{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="h3"> Buy & Sell locally</h1>
+        <p class="text-muted">Harare, Bulawayo, Mutare & all around Zimbabwe</p>
+    </div>
+</div>
+
+<!-- Search & Filter -->
+<div class="row mb-4">
+    <div class="col-md-8 mb-2">
+        <form method="GET" action="{{ url_for('main.index') }}" class="d-flex">
+            <input type="text" name="q" class="form-control me-2" placeholder="Search items..." value="{{ search_query }}">
+            <button class="btn btn-outline-success" type="submit">Search</button>
+        </form>
+    </div>
+    <div class="col-md-4">
+        <form method="GET" action="{{ url_for('main.index') }}" class="d-flex">
+            <select name="category" class="form-select me-2" onchange="this.form.submit()">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                    <option value="{{ cat }}" {% if category_filter == cat %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+</div>
+
+<!-- Products Grid -->
+<div class="row g-3">
+    {% for product in products.items %}
+        <div class="col-6 col-md-4 col-lg-3">
+            <div class="card h-100 shadow-sm">
+                <img src="{{ product.image_url_main or 'https://via.placeholder.com/300x200?text=Lokal' }}" class="card-img-top" alt="{{ product.title }}" loading="lazy">
+                <div class="card-body p-2">
+                    <h6 class="card-title mb-1 text-truncate">{{ product.title }}</h6>
+                    <p class="card-text price-display small">{{ product.price_usd|localize_price }}</p>
+                    <p class="small text-muted mb-1">{{ product.location_city if product.seller.location_city else '' }}</p>
+                    <a href="{{ url_for('product.product_detail', product_id=product.id) }}" class="btn btn-sm btn-success w-100">View</a>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="col-12 text-center py-5">
+            <p>No listings found. <a href="{{ url_for('product.new_product') }}">Be the first to sell!</a></p>
+        </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if products.pages > 1 %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if products.has_prev %}
+            <li class="page-item"><a class="page-link" href="{{ url_for('main.index', page=products.prev_num, q=search_query, category=category_filter) }}">«</a></li>
+        {% endif %}
+        <li class="page-item disabled"><span class="page-link">Page {{ products.page }} of {{ products.pages }}</span></li>
+        {% if products.has_next %}
+            <li class="page-item"><a class="page-link" href="{{ url_for('main.index', page=products.next_num, q=search_query, category=category_filter) }}">»</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}
